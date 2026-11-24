@@ -1,0 +1,87 @@
+<mujoco model="quadruped_v06_single_leg">
+
+  <compiler angle="radian" meshdir="."/>
+  <option timestep="0.002" integrator="implicitfast"/>
+  <visual><global offwidth="1600" offheight="1200"/></visual>
+  <default>
+    <geom density="600"/>
+    <default class="visual">
+      <geom type="mesh" contype="0" conaffinity="0" group="2"/>
+    </default>
+    <default class="foot">
+      <geom type="sphere" size="0.012" group="3" rgba="0.1 0.1 0.1 0.4" friction="1.0 0.02 0.001"
+            density="1100"/>
+    </default>
+    <default class="servo">
+      <joint axis="0 1 0" range="-1.6 1.6" damping="0.05" armature="0.002"/>
+      <position kp="8" kv="0.1" forcerange="-3.4 3.4" ctrlrange="-1.6 1.6"/>
+    </default>
+    <default class="passive">
+      <joint axis="0 1 0" damping="0.002" armature="0.0002"/>
+    </default>
+    <equality solref="0.004 1"/>
+  </default>
+  <asset>
+    <material name="pla" rgba="0.85 0.85 0.82 1"/>
+    <material name="tpu" rgba="0.12 0.12 0.12 1"/>
+    <material name="servo" rgba="0.1 0.1 0.12 1"/>
+    <texture name="grid" type="2d" builtin="checker" rgb1="0.25 0.3 0.35" rgb2="0.2 0.25 0.3" width="300" height="300"/>
+    <material name="grid" texture="grid" texrepeat="8 8" reflectance="0.1"/>
+  </asset>
+
+  <asset>
+    <mesh name="FR_femur" file="meshes/FR_femur.stl"/>
+    <mesh name="FR_tibia_in" file="meshes/FR_tibia_in.stl"/>
+    <mesh name="FR_tibia_out" file="meshes/FR_tibia_out.stl"/>
+    <mesh name="FR_foot" file="meshes/FR_foot.stl"/>
+    <mesh name="FR_shoulder" file="meshes/FR_shoulder.stl"/>
+    <mesh name="FR_link100" file="meshes/FR_link100.stl"/>
+    <mesh name="FR_motorext" file="meshes/FR_motorext.stl"/>
+    <mesh name="FR_link28" file="meshes/FR_link28.stl"/>
+  </asset>
+  <worldbody>
+    <light pos="0 0 1.5" dir="0 0 -1" directional="true"/>
+    <geom name="floor" type="plane" size="1 1 0.05" material="grid"/>
+    <!-- test stand: leg hangs from a fixed mount, shoulder axis 0.30 m above the floor -->
+    <body name="mount" pos="0 0 0.30">
+      <geom type="box" size="0.03 0.02 0.03" pos="0.01 0.035 -0.01" material="servo" contype="0" conaffinity="0"/>
+
+<body name="FR_femur" pos="0 0 0">
+  <joint name="FR_shoulder" class="servo"/>
+  <geom class="visual" mesh="FR_femur" material="pla"/>
+  <body name="FR_tibia" pos="-0.05000 0.00000 -0.08660">
+    <joint name="FR_knee" class="passive"/>
+    <geom class="visual" mesh="FR_tibia_in" material="pla"/>
+<geom class="visual" mesh="FR_tibia_out" material="pla"/>
+<geom class="visual" mesh="FR_foot" material="tpu"/>
+    <geom name="FR_foot" class="foot" pos="0.05113 0.00000 -0.08855"/>
+    <site name="FR_foot" pos="0.05113 0.00000 -0.08855" size="0.004"/>
+  </body>
+</body>
+<body name="FR_bellcrank" pos="0 0 0">
+  <joint name="FR_bellcrank" class="passive"/>
+  <geom class="visual" mesh="FR_shoulder" material="pla"/>
+  <body name="FR_link100" pos="-0.02037 0.00000 0.01839">
+    <joint name="FR_link100" class="passive"/>
+    <geom class="visual" mesh="FR_link100" material="pla"/>
+  </body>
+</body>
+<body name="FR_crank" pos="0.02093 0.00000 -0.01905">
+  <joint name="FR_elbow" class="servo"/>
+  <geom class="visual" mesh="FR_motorext" material="pla"/>
+  <body name="FR_link28" pos="-0.01616 0.00000 -0.01775">
+    <joint name="FR_link28" class="passive"/>
+    <geom class="visual" mesh="FR_link28" material="pla"/>
+  </body>
+</body>
+    </body>
+  </worldbody>
+  <equality>
+  <connect name="FR_knee_loop" body1="FR_link100" body2="FR_tibia" anchor="-0.05000 0.00000 -0.08660"/>
+  <connect name="FR_elbow_loop" body1="FR_link28" body2="FR_bellcrank" anchor="-0.02093 0.00000 0.01905"/>
+  </equality>
+  <actuator>
+    <position name="FR_shoulder" joint="FR_shoulder" class="servo"/>
+    <position name="FR_elbow" joint="FR_elbow" class="servo"/>
+  </actuator>
+</mujoco>
