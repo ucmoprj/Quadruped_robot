@@ -3,7 +3,43 @@
 MuJoCo model of the Quadruped v0.6 (10 servos, parallelogram knee linkage) and a simulator that runs
 the original gait code (`mujoco/orig_code/gait_logic/quadruped.py`, unmodified) on it.
 
-## Setup
+## Quick start on NVIDIA DGX Spark (Ubuntu, aarch64)
+
+Tested on DGX Spark (GB10, Ubuntu aarch64, Python 3.12, MuJoCo 4.0.1). MuJoCo ships aarch64 wheels,
+so `pip install` works directly.
+
+```bash
+# 1. System packages (OpenGL/GLFW for the viewer, EGL for offscreen rendering)
+sudo apt update
+sudo apt install -y git python3-venv libgl1 libglfw3 libegl1
+
+# 2. Clone and set up
+git clone git@github.com:ucmoprj/Quadruped_robot.git
+cd Quadruped_robot
+python3 -m venv .venv
+.venv/bin/pip install mujoco numpy
+
+# 3. Open the robot model in the MuJoCo viewer (no gait, just the model)
+.venv/bin/python -m mujoco.viewer --mjcf=mujoco/robot.xml
+
+# 4. Run the walking simulation with the viewer (Up arrow to start walking)
+.venv/bin/python mujoco/sim_walk.py
+```
+
+The viewer needs a desktop session on the Spark (local monitor, or a remote desktop such as NoMachine/VNC).
+Over plain SSH with no display, run headless:
+
+```bash
+.venv/bin/python mujoco/sim_walk.py --headless --vx 2 --duration 10
+```
+
+For scripts that render images (`test_leg.py`, `test_robot.py`) over SSH, use GPU EGL rendering:
+
+```bash
+MUJOCO_GL=egl .venv/bin/python mujoco/test_robot.py
+```
+
+## Setup (other machines)
 
 ```bash
 python3 -m venv .venv
