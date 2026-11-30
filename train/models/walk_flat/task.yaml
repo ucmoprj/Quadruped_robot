@@ -1,0 +1,40 @@
+# Stage 2: walk forward on flat ground at a commanded speed, trotting.
+# 29 inputs: IMU 6 + last 2 actions x 10 + gait clock sin/cos 2 + speed command 1.
+# For reference, the original open-loop gait code walks about 0.2 m/s in sim_walk.py.
+
+episode_length_s: 10.0
+target_height: 0.184
+height_scale: 0.03
+
+velocity_command:
+  range: [0.05, 0.20]       # m/s, drawn per env at reset and every resample_s
+  resample_s: 5.0
+  play: 0.12                # starting command in play.py
+velocity_scale: 0.05        # m/s error where velocity_track drops to 1/e
+
+gait_clock:
+  frequency_hz: [1.5, 2.5]  # Hz at the ends of velocity_command.range, linear in between
+  duty: 0.6                 # each foot on the ground 60 % of the cycle
+  offsets:                  # trot: FL + RR together, FR + RL half a cycle later
+    FL: 0.0
+    RR: 0.0
+    FR: 0.5
+    RL: 0.5
+target_clearance: 0.03      # m, swing foot height at mid-swing
+
+reward_weights:
+  velocity_track: 2.0
+  upright: 0.5
+  height: 0.5
+  alive: 0.2
+  lateral_penalty: 1.0
+  yaw_penalty: 0.2
+  orientation_penalty: 2.0
+  ang_vel_penalty: 0.05
+  action_rate_penalty: 0.1
+  raw_action_rate_penalty: 0.01
+  torque_penalty: 0.005
+  joint_vel_penalty: 0.0005
+  feet_air_time: 2.0
+  gait_phase_contact: 1.0
+  gait_phase_swing_height: 1.0

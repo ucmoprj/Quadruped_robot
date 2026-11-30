@@ -202,7 +202,12 @@ def build():
     <body name="base" pos="0 0 {base_z:.4f}">
       <freejoint name="root"/>
       <camera name="track" mode="trackcom" pos="0.15 -0.6 0.25" xyaxes="0.97 0.24 0 -0.1 0.4 0.91"/>
-      <site name="imu" pos="0 0 -0.03" size="0.005"/>
+      <!-- BNO085 IMU (one board): flat on the inside floor of the belly, at the body center.
+           belly top z = -61.0 mm + PCB 1.6 mm + chip half-height 0.55 mm -> chip center z = -59 mm.
+           Axes = body frame: x HEAD, y LEFT, z UP (same as Robot_dog). -->
+      <site name="imu" pos="0 0 -0.059" size="0.002" rgba="1 0.6 0 1"/>
+      <geom name="IMU_board" type="box" size="0.0127 0.0089 0.0008" pos="0 0 -0.0602" mass="0"
+            contype="0" conaffinity="0" group="2" rgba="0.12 0.55 0.39 1"/>
       <geom class="visual" mesh="top_cover" material="pla"/>
       <geom class="visual" mesh="belly" material="pla"/>
       <geom class="visual" mesh="side_cover_R" material="pla"/>
@@ -226,9 +231,10 @@ def build():
   </actuator>
 
   <sensor>
-    <framequat name="body_quat" objtype="site" objname="imu"/>
-    <gyro name="body_gyro" site="imu"/>
-    <accelerometer name="body_acc" site="imu"/>
+    <!-- same names and order as Robot_dog (sensordata: gyro 0-2, accel 3-5, quat 6-9) -->
+    <gyro name="imu_gyro" site="imu"/>
+    <accelerometer name="imu_accel" site="imu"/>
+    <framequat name="ground_truth_orientation" objtype="site" objname="imu"/>
   </sensor>
 
   <keyframe>

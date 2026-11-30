@@ -1,0 +1,20 @@
+# Stage 1: stand and balance on flat ground.
+# Starts slightly tilted, with a small random push (init_noise), and must settle and stay quiet.
+# 26 inputs: IMU gyro 3 + accel 3 + last 2 actions x 10 servos.
+
+episode_length_s: 10.0
+target_height: 0.184        # m, base height in the stand pose
+height_scale: 0.02
+
+reward_weights:
+  upright: 1.0
+  height: 1.0
+  alive: 0.5
+  orientation_penalty: 2.0      # sin²(tilt): 10 deg -> -0.06
+  ang_vel_penalty: 0.05         # roll/pitch rate²
+  yaw_penalty: 0.05
+  lateral_penalty: 1.0          # no drifting sideways ...
+  action_rate_penalty: 0.2      # servo target change² per step
+  raw_action_rate_penalty: 0.01
+  torque_penalty: 0.01          # (servo torque / 3.4 N·m)² summed
+  joint_vel_penalty: 0.0005

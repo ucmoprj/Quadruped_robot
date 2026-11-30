@@ -121,6 +121,9 @@ class SimRobot:
         self.substeps = max(1, round(dt_index / self.m.opt.timestep))
         self.viewer = viewer
         self.clipped = 0
+        self.gyro = self.d.sensor("imu_gyro").data     # rad/s, body frame (BNO085 at the "imu" site)
+        self.accel = self.d.sensor("imu_accel").data   # m/s², gravity included: level & still = (0, 0, +9.81)
+        self.quat = self.d.sensor("ground_truth_orientation").data  # w x y z, sim only (not a sensor reading)
         ServoKit.sim = self
 
     def set_target(self, name, q):
@@ -191,7 +194,7 @@ def main():
             momentum[0], momentum[1] = args.vx * ramp, args.vz * ramp
         else:
             momentum[0], momentum[1] = keys["x"], keys["z"]
-        log.append((t, *sim.d.qpos[:3]))
+        log.append((t, *sim.d.qpos[:3], *sim.gyro, *sim.accel, *sim.quat))
         done = (args.headless and t > args.duration) or (viewer is not None and not viewer.is_running())
         if done:
             momentum[3] = 1
@@ -206,6 +209,14 @@ def main():
     print(f"sim time {sim.d.time:.1f}s | displacement x={p[0] * 100:+.1f} cm y={p[1] * 100:+.1f} cm | "
           f"body height {z.min() * 1000:.0f}-{z.max() * 1000:.0f} mm | upright={up_z:.3f} | "
           f"servo cmds out of 0-180: {ServoKit.instance.out_of_range} | clipped to joint range: {sim.clipped}")
+    imu = np.array([r[4:10] for r in log])
+    gyro, acc = imu[:, :3], imu[:, 3:]
+    w, x, y, zq = np.array([r[10:14] for r in log]).T                       # ground_truth_orientation
+    roll = np.degrees(np.arctan2(2 * (w * x + y * zq), 1 - 2 * (x * x + y * y)))  # left side up = +
+    pitch = -np.degrees(np.arcsin(np.clip(2 * (w * y - zq * x), -1, 1)))         # nose up = +
+    print(f"IMU (BNO085 site) | gyro rms x/y/z {np.sqrt((gyro ** 2).mean(0)).round(2)} rad/s | "
+          f"accel peak {np.linalg.norm(acc, axis=1).max():.1f} m/s² | "
+          f"roll {roll.min():+.1f}..{roll.max():+.1f} deg, pitch {pitch.min():+.1f}..{pitch.max():+.1f} deg")
     if viewer is not None:
         viewer.close()
 
