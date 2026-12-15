@@ -4,6 +4,14 @@ MuJoCo model of the Quadruped v0.6 (10 servos, parallelogram knee linkage), a si
 the original gait code (`mujoco/orig_code/gait_logic/quadruped.py`, unmodified) on it, and GPU
 reinforcement-learning training (stand, walk) with the trained models.
 
+> **Robot design: "Quadruped Robot v0.6 - w/ code" by TomKnox**
+> ([MakerWorld](https://makerworld.com/en/models/1940077-quadruped-robot-v0-6-w-code),
+> [Printables](https://www.printables.com/model/1443108-quadruped-i)), shared under
+> **Creative Commons Attribution-NonCommercial (CC BY-NC)**. The 3D parts, assembly guide, bill of
+> materials and original code are the designer's work. This repository adds the MuJoCo model built from
+> those parts, the simulation and the reinforcement-learning training. Not for commercial use.
+> See [NOTICE.md](NOTICE.md) for what comes from the design and what was changed.
+
 Every command has two versions: **DGX Spark** (Ubuntu, aarch64, bash) and **Windows** (x86-64, PowerShell).
 Run all commands from the repository root (`Quadruped_robot/`).
 
